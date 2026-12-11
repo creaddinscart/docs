@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Link previews with an image - docs.shit.pub</title>
+<meta name="description" content="How to make third-party apps show an image when they render a link to your page: Open Graph tags, Twitter Cards, image size, caching, testing, and common failures.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://docs.shit.pub/">
+<link rel="icon" href="https://www.shit.pub/favicon.ico" sizes="any">
+<link rel="shortcut icon" href="https://www.shit.pub/favicon.ico">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="docs.shit.pub">
+<meta property="og:title" content="Link previews with an image">
+<meta property="og:description" content="Add one set of head tags and every chat app shows a picture with your link. Open Graph, Twitter Cards, image rules, testing and cache.">
+<meta property="og:url" content="https://docs.shit.pub/">
+<meta property="og:image" content="https://docs.shit.pub/og/link-previews.png">
+<meta property="og:image:secure_url" content="https://docs.shit.pub/og/link-previews.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A dark link preview card showing an image tile and the title Link previews with an image">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Link previews with an image">
+<meta name="twitter:description" content="Add one set of head tags and every chat app shows a picture with your link.">
+<meta name="twitter:image" content="https://docs.shit.pub/og/link-previews.png">
+<meta name="twitter:image:alt" content="A dark link preview card showing an image tile and the title Link previews with an image">
+<style>
+  :root {
+    --page: #000000;
+    --paper: #0a0a0a;
+    --ink: #f2f2f2;
+    --ink-soft: #cfcfcf;
+    --muted: #9b9b9b;
+    --rule: #3a3a3a;
+    --rule-soft: #242424;
+    --link: #ffffff;
+    --link-new: #9a9a9a;
+    --box: #141414;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; color-scheme: dark; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: "Helvetica Neue", Helvetica, Arial, "Noto Sans", sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .top {
+    background: #0a0a0a;
+    color: #c8c8c8;
+    font-size: 12.5px;
+  }
+  .top .in {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 7px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: baseline;
+  }
+  .top .brand {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #ffffff;
+    text-decoration: none;
+  }
+  .top .crumbs { color: #8d8d8d; }
+  .top .crumbs a { color: #c8c8c8; text-decoration: none; }
+  .top .crumbs a:hover { color: #ffffff; text-decoration: underline; }
+  .top .links { margin-left: auto; display: flex; gap: 14px; flex-wrap: wrap; }
+  .top a { color: #c8c8c8; text-decoration: none; }
+  .top a:hover { color: #ffffff; text-decoration: underline; }
+  .shell { max-width: 1180px; margin: 0 auto; display: flex; align-items: flex-start; }
+  .side {
+    flex: 0 0 226px;
+    width: 226px;
+    align-self: flex-start;
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    overflow-y: auto;
+    padding: 22px 16px 40px 20px;
+    font-size: 13.5px;
+  }
+  .side .wiki-title {
+    display: block;
+    font-family: "Linux Libertine", Georgia, "Times New Roman", serif;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--ink);
+    text-decoration: none;
+    line-height: 1.35;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .side .wiki-title span { display: block; font-family: "Helvetica Neue", Helvetica, Arial, "Noto Sans", sans-serif; font-weight: 400; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .side .grp {
+    margin: 16px 0 4px;
+    font-size: 11px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .side ul { list-style: none; margin: 0; padding: 0; }
+  .side li { margin: 0; }
+  .side a.nav {
+    display: block;
+    padding: 2px 6px;
+    color: var(--link);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    line-height: 1.5;
+  }
+  .side a.nav:hover { background: #1b1b1b; border-left-color: var(--rule); text-decoration: underline; }
+  .content {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: var(--paper);
+    border-left: 1px solid var(--rule-soft);
+    padding: 24px 34px 44px;
+  }
+  .wrap { max-width: none; margin: 0; padding: 0; }
+  a { color: var(--link); text-decoration: underline; text-decoration-color: #55575a; text-underline-offset: 2px; }
+  a:hover { text-decoration-color: var(--ink); }
+  header { padding: 0 0 12px; border-bottom: 0; }
+  h1 {
+    margin: 0 0 4px;
+    font-family: "Linux Libertine", Georgia, "Times New Roman", serif;
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--ink);
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 4px;
+  }
+  header .sub { margin: 8px 0 0; font-size: 15px; color: var(--ink-soft); max-width: 46em; }
+  .meta { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); clear: left; }
+  .meta span { white-space: nowrap; }
+  .meta span + span::before { content: "\00b7"; margin: 0 7px; color: #5f5f5f; }
+  .dl { margin: 10px 0 0; font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+  .dl a { color: var(--link); }
+  .dl a.primary { font-weight: 700; }
+  nav.toc {
+    display: inline-block;
+    min-width: 280px;
+    margin: 16px 0 4px;
+    padding: 8px 16px 10px;
+    background: var(--box);
+    border: 1px solid var(--rule);
+    font-size: 13.5px;
+  }
+  nav.toc p { margin: 0 0 4px; font-weight: 700; font-size: 13.5px; color: var(--ink); }
+  nav.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 30px; }
+  nav.toc li { margin: 1px 0; break-inside: avoid; }
+  section { padding: 0; border-bottom: 0; }
+  h2 {
+    margin: 26px 0 10px;
+    font-family: "Linux Libertine", Georgia, "Times New Roman", serif;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--ink);
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 3px;
+  }
+  h2 .num { display: none; }
+  h3 { margin: 18px 0 6px; font-size: 15.5px; font-weight: 700; color: var(--ink); }
+  p { max-width: 46em; margin: 0 0 11px; }
+  ul, ol { max-width: 46em; margin: 0 0 11px; padding-left: 22px; }
+  li { margin: 2px 0; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 12px 0 16px;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  th, td { border: 1px solid var(--rule); padding: 4px 8px; text-align: left; vertical-align: top; }
+  th { background: #1a1a1a; font-weight: 700; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: var(--box);
+    border: 1px solid #242424;
+    color: var(--ink);
+    padding: 0 3px;
+  }
+  pre {
+    margin: 12px 0 16px;
+    padding: 10px 12px;
+    background: var(--box);
+    border: 1px solid var(--rule-soft);
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.6px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+  .note {
+    border-left: 3px solid #3f3f3f;
+    background: var(--box);
+    padding: 8px 14px;
+    margin: 14px 0;
+    font-size: 14px;
+    color: var(--ink-soft);
+    max-width: 46em;
+  }
+  .note p:last-child { margin-bottom: 0; }
+  .preview {
+    display: flex;
+    gap: 0;
+    width: 100%;
+    max-width: 46em;
+    margin: 14px 0 0;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+  }
+  .preview .thumb {
+    flex: 0 0 34%;
+    min-height: 112px;
+    background: var(--box);
+    border-right: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .preview .thumb span { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .preview .txt { padding: 9px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .preview .txt .host { font-size: 12px; color: var(--muted); }
+  .preview .txt strong { font-size: 15px; font-weight: 700; color: var(--ink); }
+  .preview .txt .desc { font-size: 13.5px; color: var(--ink-soft); }
+  .cap { max-width: 46em; margin: 6px 0 12px; font-size: 12.5px; color: var(--muted); }
+  footer {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 14px 20px 30px 246px;
+    font-size: 12.5px;
+    color: var(--muted);
+    border-top: 1px solid var(--rule-soft);
+  }
+  footer .in { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  footer .right { margin-left: auto; }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--ink); }
+  @media (max-width: 860px) {
+    .shell { display: block; }
+    .side {
+      width: auto;
+      flex: none;
+      position: static;
+      max-height: none;
+      border-bottom: 1px solid var(--rule-soft);
+      padding: 16px 20px 8px;
+    }
+    .side ul { columns: 2; column-gap: 20px; }
+    .content { border-left: 0; padding: 18px 20px 36px; }
+    footer { padding: 14px 20px 30px; }
+    nav.toc ol { columns: 1; }
+  }
+  [hidden] { display: none !important; }
+  .side .sidesearch { margin: 10px 0 0; }
+  .side .sidesearch input {
+    width: 100%;
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule-soft);
+    padding: 5px 7px;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .side .sidesearch input:focus { outline: 1px solid var(--ink); outline-offset: -1px; }
+  .side .sidesearch input::placeholder { color: #7d7d7d; }
+  input::placeholder { color: #7d7d7d; }
+  .side .sidenone { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+  .side a.nav.active {
+    background: var(--box);
+    border-left-color: var(--ink);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .side a.nav.active:hover { background: var(--box); }
+  .officialnote {
+    margin: 26px 0 0;
+    border: 1px solid var(--rule);
+    background: var(--box);
+    padding: 13px 15px;
+    font-size: 13.5px;
+  }
+  .officialnote p { margin: 0 0 6px; }
+  .officialnote .label {
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 5px;
+  }
+  .officialnote .act { margin: 9px 0 0; font-weight: 600; }
+  .officialnote .act a + a::before { content: " \00b7 "; color: var(--muted); font-weight: 400; }
+  .offbadge {
+    display: inline-block;
+    background: #3366cc;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    padding: 2px 5px 2px 6px;
+    margin-right: 7px;
+    vertical-align: 1px;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="in">
+    <a class="brand" href="https://www.shit.pub" target="_blank" rel="noopener">SHITP</a>
+    <span class="crumbs">/ <a href="https://www.shit.pub/" target="_blank" rel="noopener">shit.pub</a> / <a href="/">docs</a> / <a href="#overview">Link previews</a></span>
+    <span class="links">
+      <a href="https://www.shit.pub/" target="_blank" rel="noopener">Index</a>
+      <a href="#minimum">Tags</a>
+      <a href="#platforms">Platforms</a>
+      <a href="#faq">FAQ</a>
+    </span>
+  </div>
+</div>
+
+<div class="shell">
+<aside class="side">
+<a class="wiki-title" href="/">DOCS.SHIT.PUB<span>Link previews &middot; manual</span></a>
+<div class="sidesearch"><input id="sidesearch" type="search" placeholder="Search sections" autocomplete="off" spellcheck="false" aria-label="Search sections on this page"><p class="sidenone" id="sidenone" hidden>No section matches.</p></div>
+<div class="grp">This page</div><ul>
+<li><a class="nav" href="#overview">Overview</a></li>
+<li><a class="nav" href="#minimum">The smallest working set</a></li>
+<li><a class="nav" href="#how">How unfurling works</a></li>
+<li><a class="nav" href="#image">Making the image</a></li>
+<li><a class="nav" href="#platforms">Per-platform notes</a></li>
+<li><a class="nav" href="#multiple">Multiple images</a></li>
+<li><a class="nav" href="#spa">Single-page apps</a></li>
+<li><a class="nav" href="#test">Testing and cache</a></li>
+<li><a class="nav" href="#failures">Common failures</a></li>
+<li><a class="nav" href="#checklist">Publishing checklist</a></li>
+<li><a class="nav" href="#faq">FAQ</a></li>
+<li><a class="nav" href="#contact">Contact</a></li>
+</ul>
+<div class="grp">Reference</div><ul>
+<li><a class="nav" href="https://ogp.me/" target="_blank" rel="noopener">Open Graph protocol</a></li>
+<li><a class="nav" href="https://developer.x.com/en/docs/x-for-websites/cards/overview/abouts-cards" target="_blank" rel="noopener">X Cards documentation</a></li>
+<li><a class="nav" href="https://developers.facebook.com/tools/debug/" target="_blank" rel="noopener">Sharing Debugger</a></li>
+<li><a class="nav" href="https://www.linkedin.com/post-inspector/" target="_blank" rel="noopener">LinkedIn Post Inspector</a></li>
+</ul>
+<div class="grp">Elsewhere</div><ul>
+<li><a class="nav" href="https://www.shit.pub/studio/" target="_blank" rel="noopener">SHITP STUDIO manual</a></li>
+<li><a class="nav" href="https://www.shit.pub/" target="_blank" rel="noopener">shit.pub index</a></li>
+<li><a class="nav" href="mailto:mail@shit.pub">Join the community</a></li>
+</ul>
+</aside>
+<main class="content">
+<header>
+<h1>Link previews with an image</h1>
+<p class="sub">When a third-party app renders a link to your page, it does not take a screenshot. It reads a small set of tags from <code>&lt;head&gt;</code> and fetches the image URL they point to. This manual gives you the complete tag set, the image rules, and the checks that make the preview appear everywhere.</p>
+<p class="meta"><span>Manual</span><span>Open Graph + Twitter Cards</span><span>Static HTML</span></p>
+<p class="dl"><a class="primary" href="#minimum">Start with the tags</a><a href="#image">See the image rules</a><a href="#checklist">Publishing checklist</a></p>
+</header>
+<nav class="toc">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#minimum">The smallest working set</a></li>
+    <li><a href="#how">How unfurling works</a></li>
+    <li><a href="#image">Making the image</a></li>
+    <li><a href="#platforms">Per-platform notes</a></li>
+    <li><a href="#multiple">Multiple images</a></li>
+    <li><a href="#spa">Single-page apps</a></li>
+    <li><a href="#test">Testing and cache</a></li>
+    <li><a href="#failures">Common failures</a></li>
+    <li><a href="#checklist">Publishing checklist</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ol>
+</nav>
+
+<section id="overview">
+  <div class="wrap">
+    <h2>Overview</h2>
+    <p>A link preview, also called an unfurl or a social card, is the title, description and picture an app shows beside a pasted URL. Discord, Slack, Telegram, WhatsApp, X, Facebook, LinkedIn and iMessage all build it from metadata. None of them look at the visible body text first, and most of them do not run JavaScript.</p>
+    <table>
+      <tr><th>Item</th><th>What it means</th></tr>
+      <tr><td>Input</td><td>A URL shared in a chat, post, issue or document.</td></tr>
+      <tr><td>Source</td><td>The raw HTML response for that URL, specifically the <code>&lt;head&gt;</code> element.</td></tr>
+      <tr><td>Title and description</td><td><code>og:title</code> and <code>og:description</code>, with the Twitter equivalents as override.</td></tr>
+      <tr><td>Picture</td><td><code>og:image</code> and <code>twitter:image</code>. Both must be absolute HTTPS URLs.</td></tr>
+      <tr><td>Fetching</td><td>The app's own server downloads the image. It cannot see your browser cookies or local files.</td></tr>
+      <tr><td>No metadata</td><td>A plain link, a generic globe icon, or a small thumbnail guessed from the page. Behaviour varies by app.</td></tr>
+    </table>
+    <p>Two tag vocabularies matter. Open Graph (<code>og:*</code>) is the general one and is understood almost everywhere. Twitter Cards (<code>twitter:*</code>) are read by X and are also used by Discord to decide between a large image and a small square thumbnail. You do not have to choose between them: put both sets in the page. One image can serve both.</p>
+    <div class="note"><p><strong>The page you are reading uses this exact setup.</strong> Its tags point to <code>https://docs.shit.pub/og/link-previews.png</code>, a 1200 &times; 630 PNG. Paste this page's URL into a private chat to see the result.</p></div>
+  </div>
+</section>
+
+<section id="minimum">
+  <div class="wrap">
+    <h2>The smallest working set</h2>
+    <p>Put these tags in <code>&lt;head&gt;</code>. Open Graph properties use the <code>property</code> attribute; Twitter card properties use <code>name</code>. Swapping the two is a common and silent mistake: the tag is present but nobody reads it.</p>
+<pre><code>&lt;meta property="og:type" content="website"&gt;
+&lt;meta property="og:site_name" content="Your site"&gt;
+&lt;meta property="og:title" content="Your page title"&gt;
+&lt;meta property="og:description" content="One or two sentences describing the page."&gt;
+&lt;meta property="og:url" content="https://example.com/page/"&gt;
+&lt;meta property="og:image" content="https://example.com/og/card.png"&gt;
+&lt;meta property="og:image:secure_url" content="https://example.com/og/card.png"&gt;
+&lt;meta property="og:image:type" content="image/png"&gt;
+&lt;meta property="og:image:width" content="1200"&gt;
+&lt;meta property="og:image:height" content="630"&gt;
+&lt;meta property="og:image:alt" content="Short description of what the picture shows"&gt;
+&lt;meta name="twitter:card" content="summary_large_image"&gt;
+&lt;meta name="twitter:title" content="Your page title"&gt;
+&lt;meta name="twitter:description" content="One or two sentences describing the page."&gt;
+&lt;meta name="twitter:image" content="https://example.com/og/card.png"&gt;
+&lt;meta name="twitter:image:alt" content="Short description of what the picture shows"&gt;</code></pre>
+    <p>Only four Open Graph properties are formally required: <code>og:title</code>, <code>og:type</code>, <code>og:image</code> and <code>og:url</code>. The rest are recommended, and the image sizing and alt properties are what make the card render quickly and accessibly. <code>twitter:card</code> set to <code>summary_large_image</code> is the switch that asks for the wide picture instead of a small thumbnail.</p>
+    <div class="note"><p><strong>Never use a relative image path.</strong> <code>/og/card.png</code> means nothing to a crawler working on its own domain. Use the full URL with the scheme and hostname, and keep it on HTTPS.</p></div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How unfurling works</h2>
+    <ol>
+      <li>Someone pastes your URL into an app.</li>
+      <li>The app's server requests the page and reads the tags in the first part of the HTML response.</li>
+      <li>It picks a title, description and image URL. Platform-specific tags usually win over Open Graph ones on that platform.</li>
+      <li>It fetches the image, checks the response type and size, and crops it to its own card shape.</li>
+      <li>It stores the result in a cache. Later shares of the same URL use the cached card until the cache expires or is refreshed.</li>
+    </ol>
+    <p>The cropped result typically looks like this: a picture on the left or across the top, the site name, the title, and one or two lines of description.</p>
+    <div class="preview">
+      <div class="thumb">og:image<span>1200 &times; 630</span></div>
+      <div class="txt">
+        <span class="host">docs.shit.pub</span>
+        <strong>Link previews with an image</strong>
+        <span class="desc">Add one set of head tags and every chat app shows a picture with your link.</span>
+      </div>
+    </div>
+    <p class="cap">A schematic preview. Real cards differ in border, text length and crop, but the input is the same set of tags.</p>
+    <p>Because the crawler works from its own server, the image must be public: no login, no signed URL that expires, no local host, no blocking of the crawler's user agent in <code>robots.txt</code> or on the CDN.</p>
+  </div>
+</section>
+
+<section id="image">
+  <div class="wrap">
+    <h2>Making the image</h2>
+    <p>One image is enough for nearly every platform. Design at 1200 &times; 630 pixels, a 1.91:1 ratio, and save it as PNG or JPEG. Keep the file well under 1 MB, even where the published limit is higher, because a slow image often means no image.</p>
+    <table>
+      <tr><th>Property</th><th>Rule</th></tr>
+      <tr><td>Size</td><td>1200 &times; 630 px. Larger files add weight without improving the card.</td></tr>
+      <tr><td>Ratio</td><td>1.91:1. X crops a thin strip from the top and bottom; other apps round the corners.</td></tr>
+      <tr><td>Format</td><td>PNG or JPEG. WebP support is inconsistent across clients; avoid GIF.</td></tr>
+      <tr><td>Weight</td><td>Under 1 MB. Under 300 KB if WhatsApp matters, where oversized images may be skipped silently.</td></tr>
+      <tr><td>Safe area</td><td>Keep text and logos at least 60 px away from every edge. Assume the outer band will be cropped.</td></tr>
+      <tr><td>URL</td><td>Absolute HTTPS, stable path, public, correct <code>Content-Type</code>, no redirect chain.</td></tr>
+      <tr><td>Alt text</td><td>Describe what is in the picture, not what the page is about.</td></tr>
+      <tr><td>Dimensions in HTML</td><td>Declare the real pixel values in <code>og:image:width</code> and <code>og:image:height</code>.</td></tr>
+    </table>
+    <div class="note"><p><strong>Do not put the whole article into the picture.</strong> A preview image is a signpost, not the content. A large title, a small mark and a plain background survive every crop and still look legible in a chat bubble.</p></div>
+  </div>
+</section>
+
+<section id="platforms">
+  <div class="wrap">
+    <h2>Per-platform notes</h2>
+    <p>These are current working values, not a contract. Limits and caches change without notice; the universal 1200 &times; 630 image keeps you inside all of the common cases.</p>
+    <table>
+      <tr><th>Platform</th><th>Reads</th><th>Working size</th><th>Detail</th></tr>
+      <tr><td>X / Twitter</td><td><code>twitter:*</code> first, then <code>og:*</code></td><td>1200 &times; 630 or 1200 &times; 675</td><td>Requires <code>twitter:card=summary_large_image</code> for the wide card. About 5 MB ceiling. A 630 px-high image is cropped slightly.</td></tr>
+      <tr><td>Facebook / Messenger</td><td><code>og:*</code></td><td>1200 &times; 630</td><td>Large card wants roughly 600 &times; 315 or more. Use the Sharing Debugger to refresh a changed image.</td></tr>
+      <tr><td>LinkedIn</td><td><code>og:*</code></td><td>1200 &times; 627</td><td>Strict about full-width minimums and MIME types. A 1200 &times; 630 image works in practice. Use Post Inspector after edits.</td></tr>
+      <tr><td>Discord</td><td><code>og:*</code> and <code>twitter:card</code></td><td>1200 &times; 630</td><td>Without <code>summary_large_image</code> you may get a small square. Prefer PNG or JPEG for older clients.</td></tr>
+      <tr><td>Slack</td><td><code>og:*</code></td><td>1200 &times; 630</td><td>Needs a valid image <code>Content-Type</code>. Caches a card for about a day.</td></tr>
+      <tr><td>Telegram</td><td><code>og:*</code></td><td>1200 &times; 630</td><td>Takes the first <code>og:image</code> in document order. Public HTTPS only.</td></tr>
+      <tr><td>WhatsApp</td><td><code>og:*</code></td><td>1200 &times; 630</td><td>Short fetch timeout and a small practical size budget. Compress aggressively; oversized images often fail without an error.</td></tr>
+      <tr><td>iMessage</td><td><code>og:*</code></td><td>1200 &times; 630</td><td>Can be cropped to a square tile on a lock screen, so keep the important parts centred.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="multiple">
+  <div class="wrap">
+    <h2>Multiple images and locales</h2>
+    <p>A tag can be repeated. When several <code>og:image</code> tags are present, the first one in the document is preferred by most consumers. Structured properties belong to the image root immediately above them, so put each set of size and alt tags right after its own image URL.</p>
+<pre><code>&lt;meta property="og:image" content="https://example.com/og/card-en.png"&gt;
+&lt;meta property="og:image:width" content="1200"&gt;
+&lt;meta property="og:image:height" content="630"&gt;
+&lt;meta property="og:image:alt" content="Preview card in English"&gt;
+&lt;meta property="og:image" content="https://example.com/og/card-zh.png"&gt;
+&lt;meta property="og:image:width" content="1200"&gt;
+&lt;meta property="og:image:height" content="630"&gt;
+&lt;meta property="og:image:alt" content="Preview card in Chinese"&gt;</code></pre>
+    <p>This is useful when you serve genuinely different pages per language, but it is not a reliable way to give each app a different picture. If you need platform-specific artwork, keep one default image and override it with <code>twitter:image</code> for X.</p>
+  </div>
+</section>
+
+<section id="spa">
+  <div class="wrap">
+    <h2>Single-page apps</h2>
+    <p>If your page is a client-rendered shell, the HTML delivered to a crawler may contain no tags at all. The browser fills them in later, after JavaScript runs. Most unfurlers never wait for that, so the card is empty even though the page looks correct to a human.</p>
+    <p>Fix this at the serving layer. Use server-side rendering, static prerendering, or a build step that writes the tags into the HTML file. If the image has to be unique per page, serve a small endpoint that returns a generated PNG and point <code>og:image</code> at its permanent URL. Frameworks such as Next.js and Astro have metadata APIs for this; make sure the tags are in the response before hydration.</p>
+    <div class="note"><p><strong>Test the raw response, not the browser.</strong> If the tags are not in the HTML returned by <code>curl</code>, no crawler will see them. Browser devtools showing the tags after load proves nothing.</p></div>
+  </div>
+</section>
+
+<section id="test">
+  <div class="wrap">
+    <h2>Testing and cache</h2>
+    <p>Start with the raw page and the image response. The first command shows the metadata as delivered; the second confirms that the image is reachable, has a proper type, and is small enough.</p>
+<pre><code>curl -sL https://example.com/page/ | grep -iE 'og:|twitter:'
+curl -sI https://example.com/og/card.png | grep -iE 'HTTP/|content-type|content-length'</code></pre>
+    <p>Then check the actual rendered card in the apps you care about. Use a private channel or a direct message so a failed test is not public.</p>
+    <table>
+      <tr><th>Tool</th><th>Use</th></tr>
+      <tr><td>Facebook Sharing Debugger</td><td>Shows the tags Facebook sees, the fetched image and any scrape errors. Use &ldquo;Scrape Again&rdquo; after a change.</td></tr>
+      <tr><td>LinkedIn Post Inspector</td><td>Forces a fresh scrape and shows LinkedIn's rendered card.</td></tr>
+      <tr><td>X Card Validator</td><td>Confirms the card type and the image chosen for X.</td></tr>
+      <tr><td>Private chat in each app</td><td>The only way to confirm the final result, including Discord and WhatsApp cropping.</td></tr>
+    </table>
+    <p>Every platform caches cards. After changing an image, the old one can remain for hours or days. Use each platform's refresh tool rather than changing the page URL: a clean canonical URL is part of what makes the card stable.</p>
+  </div>
+</section>
+
+<section id="failures">
+  <div class="wrap">
+    <h2>Common failures</h2>
+    <table>
+      <tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr>
+      <tr><td>No picture at all</td><td>Missing <code>og:image</code>, or a relative URL.</td><td>Add an absolute HTTPS URL in <code>&lt;head&gt;</code>.</td></tr>
+      <tr><td>Picture on X, none in chat apps</td><td>Only <code>twitter:image</code> is present.</td><td>Add the Open Graph set as well.</td></tr>
+      <tr><td>Tiny square on Discord</td><td><code>twitter:card</code> is missing or set to <code>summary</code>.</td><td>Set it to <code>summary_large_image</code>.</td></tr>
+      <tr><td>Works on desktop, not WhatsApp</td><td>Image too heavy or the fetch times out.</td><td>Compress to well under 300 KB.</td></tr>
+      <tr><td>Old picture after an update</td><td>Platform cache.</td><td>Use the platform's debugger or Inspector to rescrape.</td></tr>
+      <tr><td>Headline cut off</td><td>Important content sits near an edge and gets cropped.</td><td>Keep it inside the central safe area.</td></tr>
+      <tr><td>Tags visible in devtools but not to crawlers</td><td>JavaScript inserts them after load.</td><td>Server-render or prerender the tags.</td></tr>
+      <tr><td>Image URL returns HTML or a redirect</td><td>Wrong path, hotlink protection, or a signed link that expired.</td><td>Serve the PNG directly, publicly, at a stable path.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="checklist">
+  <div class="wrap">
+    <h2>Publishing checklist</h2>
+    <table>
+      <tr><th>Check</th><th>Pass condition</th></tr>
+      <tr><td>Four required Open Graph tags</td><td><code>og:title</code>, <code>og:type</code>, <code>og:url</code> and <code>og:image</code> are present in the raw HTML.</td></tr>
+      <tr><td>Attribute names</td><td>Open Graph uses <code>property</code>; Twitter uses <code>name</code>.</td></tr>
+      <tr><td>Large card</td><td><code>twitter:card</code> is <code>summary_large_image</code>.</td></tr>
+      <tr><td>Image URL</td><td>Absolute HTTPS, public, direct file, no expiry.</td></tr>
+      <tr><td>Image file</td><td>1200 &times; 630, PNG or JPEG, under 1 MB, correct <code>Content-Type</code>.</td></tr>
+      <tr><td>Declared size</td><td><code>og:image:width</code> and <code>og:image:height</code> match the real pixels.</td></tr>
+      <tr><td>Safe area</td><td>Text and marks sit at least 60 px from every edge.</td></tr>
+      <tr><td>Alt text</td><td>Both <code>og:image:alt</code> and <code>twitter:image:alt</code> describe the picture.</td></tr>
+      <tr><td>Canonical URL</td><td><code>og:url</code> is the clean, permanent URL of the page.</td></tr>
+      <tr><td>Verified</td><td>Checked with <code>curl</code> and in at least one real chat app.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>FAQ</h2>
+    <h3>Can I use the same image for every platform?</h3>
+    <p>Yes. A 1200 &times; 630 PNG under 1 MB is the practical universal choice. Some platforms crop it slightly, which is why the safe area matters.</p>
+    <h3>Why does the image appear on one platform but not another?</h3>
+    <p>Each app has its own crawler, size limit, timeout and cache. Check the raw response first, then the platform debugger, then a private chat test. Silent failures are usually size or accessibility, not markup.</p>
+    <h3>Do I need JavaScript to set the tags?</h3>
+    <p>No, and you should not rely on it. Put the tags in the HTML the server returns. Client-side injection is the most common reason a preview stays blank.</p>
+    <h3>What should <code>og:type</code> be?</h3>
+    <p><code>website</code> for a normal page and <code>article</code> for a post or document. Other types exist for music, video and books; using the wrong one can change how the card is displayed.</p>
+    <h3>Do query strings break previews?</h3>
+    <p>Not by themselves, but different query strings are treated as different URLs and get separate cache entries. Point <code>og:url</code> at the clean canonical address.</p>
+    <h3>Can the image be generated per page?</h3>
+    <p>Yes. Generate the PNG on the server or with a rendering service and expose it at a stable URL. Put that URL in both image tags. Avoid expired or signed links.</p>
+    <h3>How long until a changed image shows up?</h3>
+    <p>From minutes to days, depending on the platform's cache. Use the Sharing Debugger or Post Inspector to force a new scrape; never rely on waiting alone.</p>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <h2>Contact</h2>
+    <p>Questions about a card that will not render, or about wording in this manual: ask before you publish a workaround that breaks the next platform.</p>
+    <ul>
+      <li><a href="mailto:mail@shit.pub">Join the community</a></li>
+    </ul>
+  </div>
+</section>
+
+<div class="officialnote">
+  <p class="label"><span class="offbadge">Docs</span>Manual page</p>
+  <p><strong>This page is published on docs.shit.pub.</strong> It describes a general web mechanism, not a service. The tag examples use example.com and a real image on this domain so you can compare a working card with your own.</p>
+  <p class="act"><a href="https://www.shit.pub/studio/" target="_blank" rel="noopener">SHITP STUDIO &rarr;</a><a href="https://ogp.me/" target="_blank" rel="noopener">Open Graph protocol &rarr;</a><a href="https://github.com/creaddinscart" target="_blank" rel="noopener">GitHub &rarr;</a></p>
+</div>
+
+</main>
+</div>
+<footer>
+  <div class="in">
+    <span>&copy; shit.pub - SHITP</span>
+    <span class="right"><a href="https://www.shit.pub/" target="_blank" rel="noopener">shit.pub</a> &middot; <a href="https://www.shit.pub/studio/" target="_blank" rel="noopener">studio</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var input = document.getElementById('sidesearch');
+  var none = document.getElementById('sidenone');
+  var side = document.querySelector('aside.side');
+  var content = document.querySelector('main.content');
+  if (!input || !side || !content) return;
+
+  var links = Array.prototype.slice.call(side.querySelectorAll('a.nav'));
+  var groups = Array.prototype.slice.call(side.querySelectorAll('.grp'));
+  var pairs = [];
+  var i;
+
+  for (i = 0; i < links.length; i++) {
+    var href = links[i].getAttribute('href') || '';
+    if (href.charAt(0) === '#' && href.length > 1) {
+      var el = document.getElementById(href.slice(1));
+      if (el) pairs.push({ link: links[i], el: el });
+    }
+  }
+
+  function firstVisible(){
+    for (var k = 0; k < pairs.length; k++) {
+      if (!pairs[k].link.parentNode.hidden) return pairs[k];
+    }
+    return null;
+  }
+
+  function filter(){
+    var v = input.value.trim().toLowerCase();
+    var shown = 0;
+    for (i = 0; i < pairs.length; i++) {
+      var li = pairs[i].link.parentNode;
+      li.hidden = !!v && pairs[i].link.textContent.toLowerCase().indexOf(v) === -1;
+      if (!li.hidden) shown++;
+    }
+    for (i = 0; i < groups.length; i++) {
+      var ul = groups[i].nextElementSibling;
+      var any = false;
+      if (ul && ul.tagName === 'UL') {
+        for (var c = 0; c < ul.children.length; c++) {
+          if (!ul.children[c].hidden) any = true;
+        }
+      }
+      groups[i].hidden = v.length > 0 && !any;
+    }
+    if (none) none.hidden = !(v.length > 0 && shown === 0);
+    spy();
+  }
+
+  var ticking = false;
+
+  function spy(){
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(function(){
+      ticking = false;
+      var best = null;
+      for (var k = 0; k < pairs.length; k++) {
+        if (pairs[k].el.getBoundingClientRect().top - 120 <= 0) best = pairs[k];
+      }
+      if (!best && pairs.length) best = pairs[0];
+      for (var j = 0; j < pairs.length; j++) {
+        pairs[j].link.classList.toggle('active', best !== null && pairs[j].link === best.link);
+      }
+      if (!best || input.value) return;
+      var r = best.link.getBoundingClientRect();
+      var sr = side.getBoundingClientRect();
+      if (r.top < sr.top + 24) side.scrollTop -= (sr.top + 24 - r.top);
+      else if (r.bottom > sr.bottom - 12) side.scrollTop += (r.bottom - sr.bottom + 12);
+    });
+  }
+
+  input.addEventListener('input', filter);
+  input.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') { input.value = ''; filter(); input.blur(); return; }
+    if (e.key === 'Enter') {
+      var hit = firstVisible();
+      if (hit) { window.location.hash = hit.link.getAttribute('href'); }
+    }
+  });
+  window.addEventListener('scroll', spy, { passive: true });
+  window.addEventListener('resize', spy);
+  window.addEventListener('hashchange', spy);
+  document.addEventListener('keydown', function(e){
+    if (e.key === '/' && document.activeElement !== input) { e.preventDefault(); input.focus(); }
+  });
+  filter();
+})();
+</script>
+</body>
+</html>
